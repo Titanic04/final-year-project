@@ -51,7 +51,22 @@ export default function SignupForm({ switchMode, triggerOTP }) {
       }
     } catch (error) {
       console.error("Signup Error:", error.response?.data || error.message);
-      const errorMsg = error.response?.data?.message || "Signup failed. Email might already exist.";
+      let errorMsg = "Signup failed.";
+      if (!error.response) {
+        errorMsg = "Cannot connect to the backend server. Please make sure the backend server is running.";
+      } else if (error.response.data && error.response.data.message) {
+        errorMsg = error.response.data.message;
+        if (error.response.data.data && typeof error.response.data.data === 'object') {
+          const details = Object.entries(error.response.data.data)
+            .map(([field, msgs]) => `${field}: ${msgs.join(', ')}`)
+            .join('\n');
+          if (details) {
+            errorMsg += `\n\n${details}`;
+          }
+        }
+      } else {
+        errorMsg = error.message || "An unexpected error occurred.";
+      }
       alert(errorMsg);
     } finally {
       setLoading(false);

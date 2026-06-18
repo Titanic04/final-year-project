@@ -41,8 +41,13 @@ export default function LoginForm({ switchMode, preSavedRole, onLoginSuccess }) 
         }
       }
     } catch (error) {
-      console.error("Login Error:", error.response?.data);
-      const errorMsg = error.response?.data?.message || "Login failed. Check your credentials.";
+      console.error("Login Error:", error.response?.data || error.message);
+      let errorMsg = "Login failed.";
+      if (!error.response) {
+        errorMsg = "Cannot connect to the backend server. Please make sure the backend server is running.";
+      } else {
+        errorMsg = error.response.data?.message || "Login failed. Check your credentials.";
+      }
       alert(errorMsg);
     } finally {
       setLoading(false);
